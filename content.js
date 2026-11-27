@@ -37,7 +37,7 @@ const SITE = {
 
   /* ---------- 양육상담 챗봇 하늘이 (화면을 돌아다니는 캐릭터) ---------- */
   chatbot: {
-    show: true,
+    show: false,   // 지금은 숨김 — 다시 보이게 하려면 true 로
     image: "images/haneul.webp",
     link: "https://gemini.google.com/gem/5c075ddf9d17?usp=sharing",
     message: "양육 고민, 하늘이에게\n물어보세요! 💬",
