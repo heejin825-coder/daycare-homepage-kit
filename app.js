@@ -228,7 +228,6 @@ document.getElementById("navList").innerHTML = sections.filter((s) => s.menu)
   .map((s) => `<li><a href="#${s.id}"${s.hl ? ' class="nav-hl"' : ""}>${esc(s.menu)}</a></li>`).join("");
 document.getElementById("navCta").innerHTML = S.phone ? `<a class="btn btn-peach btn-sm" href="${tel(S.phone)}">📞 전화 문의</a>` : "";
 
-document.title = S.name;
 document.querySelector('meta[name="description"]').content = S.description;
 document.getElementById("brandName").textContent = S.name;
 document.getElementById("brandSub").textContent = S.subName;

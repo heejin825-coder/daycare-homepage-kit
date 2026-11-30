@@ -1,0 +1,5 @@
+# 검색엔진(구글·네이버 등)이 홈페이지를 읽어 가도 된다는 허락 파일입니다.
+User-agent: *
+Allow: /
+
+Sitemap: https://seogwipo-haneul.vercel.app/sitemap.xml
