@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>보육서류 도우미</title>
+<meta name="description" content="우리 원 한글(HWPX) 양식에 키워드만 넣으면 관찰일지·보육일지·계획안이 채워집니다." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">🌱 보육서류 도우미</div>
+  <nav id="nav" hidden>
+    <a href="#make">서류 만들기</a>
+    <a href="#templates">내 양식</a>
+    <a href="#billing">구독·결제</a>
+    <a href="#settings">설정</a>
+    <button id="logout" class="link">로그아웃</button>
+  </nav>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <!-- 로그인 / 가입 -->
+  <section id="auth" class="card narrow" hidden>
+    <h1>우리 원 양식 그대로,<br />키워드만 넣으면 서류 완성</h1>
+    <p class="muted">관찰일지 · 놀이기록 평가 · 보육일지 · 주간/월간/연간 계획안 · 안전교육일지</p>
+    <div class="tabs">
+      <button class="tab on" data-auth="login">로그인</button>
+      <button class="tab" data-auth="signup">무료로 시작 (14일)</button>
+    </div>
+    <form id="authForm">
+      <label>이메일 <input name="email" type="email" required autocomplete="email" /></label>
+      <label>비밀번호 <input name="password" type="password" required minlength="8" autocomplete="current-password" /></label>
+      <div class="signup-only" hidden>
+        <label>선생님 이름 <input name="name" /></label>
+        <label>어린이집 이름 <input name="center" /></label>
+        <label class="check"><input type="checkbox" name="agree" /> <span><a href="terms.html" target="_blank">이용약관·개인정보 처리방침</a>에 동의합니다.</span></label>
+      </div>
+      <button class="primary big" type="submit">로그인</button>
+      <p id="authMsg" class="error"></p>
+    </form>
+  </section>
+
+  <!-- 서류 만들기 -->
+  <section id="make" class="page" hidden>
+    <h2>✏️ 서류 만들기</h2>
+    <div id="noTemplate" class="card empty" hidden>
+      먼저 <a href="#templates">내 양식</a>에서 우리 원 HWPX 양식을 올려 주세요.
+    </div>
+    <div id="makeBody" class="card" hidden>
+      <label>① 양식 고르기 <select id="tplSelect"></select></label>
+      <div id="directBox"></div>
+      <label>② 연령·반 <input id="ageGroup" placeholder="예: 만 4세 하늘반" /></label>
+      <label>③ 키워드·메모
+        <textarea id="keywords" rows="4" placeholder="예: 김○○, 블록 놀이, 높은 탑 쌓기, 친구와 순서 정하기, 무너지자 다시 도전"></textarea>
+      </label>
+      <p class="tip">🔒 아이 이름은 <b>김○○</b>이나 이니셜로 적고, 받은 파일에서 고치는 것을 권해요. 적은 키워드와 만든 글은 서버에 남기지 않아요.</p>
+      <button id="genBtn" class="primary big">✨ AI로 채우기</button>
+      <span id="quota" class="muted"></span>
+    </div>
+
+    <div id="result" class="card" hidden>
+      <h3>미리보기 — 고칠 곳은 바로 고치세요</h3>
+      <div id="resultFields"></div>
+      <div class="row">
+        <button id="downloadBtn" class="primary big">⬇️ 한글 파일(HWPX)로 받기</button>
+        <button id="regenBtn" class="ghost">다시 쓰기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 내 양식 -->
+  <section id="templates" class="page" hidden>
+    <h2>📄 내 양식</h2>
+    <div class="card">
+      <h3>양식 올리기</h3>
+      <details class="howto" open>
+        <summary>양식 준비하는 법 (처음 한 번만)</summary>
+        <ol>
+          <li>한글에서 우리 원 서류 양식을 엽니다.</li>
+          <li>글이 들어갈 빈칸에 <code>{{관찰내용}}</code>, <code>{{날짜}}</code> 처럼 <b>중괄호 두 개</b>로 칸 이름을 적습니다.<br />
+            <span class="muted">(자리표시를 안 넣어도, 표에서 “관찰 내용” 제목 옆 빈칸을 자동으로 찾아봐요)</span></li>
+          <li>[파일] → [다른 이름으로 저장] → 파일 형식을 <b>HWPX</b>로 골라 저장합니다.</li>
+          <li>아래에서 그 파일을 올립니다.</li>
+        </ol>
+      </details>
+      <form id="uploadForm">
+        <label>양식 이름 <input name="name" placeholder="예: 하늘반 관찰일지" /></label>
+        <label>서류 종류 <select name="docType" id="docTypeSelect"></select></label>
+        <label>HWPX 파일 <input name="file" type="file" accept=".hwpx" required /></label>
+        <button class="primary" type="submit">올리기</button>
+        <p id="uploadMsg" class="error"></p>
+      </form>
+    </div>
+    <div id="tplList"></div>
+  </section>
+
+  <!-- 구독·결제 -->
+  <section id="billing" class="page" hidden>
+    <h2>💳 구독·결제</h2>
+    <div id="subStatus" class="card"></div>
+    <div id="planCards" class="plans"></div>
+    <div class="card">
+      <h3>결제 내역</h3>
+      <div id="history" class="muted">없음</div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section id="settings" class="page" hidden>
+    <h2>⚙️ 설정</h2>
+    <form id="settingsForm" class="card">
+      <label>선생님 이름 <input name="name" /></label>
+      <label>어린이집 이름 <input name="center" /></label>
+      <label>우리 원 문체 예시 <span class="muted">(예전에 쓴 관찰일지 한두 개를 붙여 넣으면 말투를 따라 써요. 아이 이름은 지우고 넣어 주세요)</span>
+        <textarea name="styleSample" rows="8" maxlength="3000"></textarea>
+      </label>
+      <button class="primary" type="submit">저장</button>
+      <span id="settingsMsg" class="muted"></span>
+    </form>
+    <div class="card">
+      <h3>회원 탈퇴</h3>
+      <p class="muted">계정, 올린 양식, 자동결제 정보가 바로 지워져요. (결제 기록은 법에 따라 5년 보관)</p>
+      <button id="deleteAccount" class="ghost danger">탈퇴하기</button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot muted">보육서류 도우미 · <a href="terms.html">이용약관·개인정보 처리방침</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
