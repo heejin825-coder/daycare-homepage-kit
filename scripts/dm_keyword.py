@@ -9,14 +9,15 @@ import datetime as dt, json, os, sys, urllib.request
 
 IG = "17841463433021161"; API = "https://graph.facebook.com/v21.0"; ME = "seogwipo_sky3364"
 KEYWORD = "한글"
-LINK = "https://drive.google.com/file/d/1YMzl80zspN10FXXNbyXN8GLNkQBSkEYu/view"
+LINK = "https://drive.google.com/file/d/19MOXSIXGCAkZvE2QjHwDDnJH-WMkakRm/view"
 MESSAGE = (
     "안녕하세요, 서귀포하늘어린이집 원장 이희진입니다 😊\n"
     "댓글 남겨 주셔서 고마워요! 클로드로 만든 '한글 칠판' 앱이에요.\n\n"
     f"📎 {LINK}\n\n"
     "1) 링크를 열고 오른쪽 위 '다운로드'\n"
     "2) 내려받은 파일을 크롬으로 열면 바로 실행돼요 (전자칠판은 USB로 옮겨서)\n"
-    "※ 드라이브 미리보기에서는 실행되지 않아요.\n\n"
+    "※ 드라이브 미리보기에서는 실행되지 않아요.\n"
+    "🔊 소리가 안 나면 화면 아래 '목소리 고르기'에서 한국어 음성을 골라 주세요. (인터넷 연결 필요)\n\n"
     "비상업적 용도로 자유롭게 써 주세요. 반 아이들 이름은 각 기기에만 저장돼요.\n"
     "다음에도 우리 원에서 만든 놀이 앱을 나눌게요. 놓치지 않으려면 팔로우해 주세요 🙂"
 )
