@@ -1,5 +1,5 @@
 """Send the 한글칠판 Drive link by Instagram private reply (DM) to anyone who comments the keyword.
-Only top-level comments containing the keyword, from other users, within the last 7 days
+Top-level comments and thread replies containing the keyword, from other users, within the last 7 days
 (Instagram's private-reply window), one DM per comment and one per username.
 Sent comment ids/usernames are kept in dm_sent.json (commit it after a run).
 Usage: python3 scripts/dm_keyword.py [--send] [num_recent_posts=12]
@@ -44,10 +44,14 @@ def main():
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
     todo = []
     for m in get(f"/{IG}/media?fields=id,permalink,timestamp&limit={n}")["data"]:
-        for c in get(f"/{m['id']}/comments?fields=id,text,username,timestamp&limit=100").get("data", []):
+        top = get(f"/{m['id']}/comments?fields=id,text,username,timestamp,"
+                  f"replies%7Bid,text,username,timestamp%7D&limit=100").get("data", [])
+        # top-level comments and replies in threads (e.g. '한글' written after we asked for it)
+        for c in [x for t in top for x in [t] + t.get("replies", {}).get("data", [])]:
             ts = dt.datetime.strptime(c["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
             if (c.get("username") == ME or KEYWORD not in (c.get("text") or "") or ts < cutoff
-                    or c["id"] in state["comments"] or c.get("username") in state["users"]):
+                    or c["id"] in state["comments"] or c.get("username") in state["users"]
+                    or any(t["username"] == c.get("username") for t in todo)):
                 continue
             todo.append({"comment_id": c["id"], "username": c.get("username"), "text": c.get("text"),
                          "post": m.get("permalink")})
