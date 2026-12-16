@@ -1,0 +1,72 @@
+"""Send the 한글칠판 Drive link by Instagram private reply (DM) to anyone who comments the keyword.
+Only top-level comments containing the keyword, from other users, within the last 7 days
+(Instagram's private-reply window), one DM per comment and one per username.
+Sent comment ids/usernames are kept in dm_sent.json (commit it after a run).
+Usage: python3 scripts/dm_keyword.py [--send] [num_recent_posts=12]
+Without --send it only lists who would get a DM.
+Needs the instagram_manage_messages permission on the injected token."""
+import datetime as dt, json, os, sys, urllib.request
+
+IG = "17841463433021161"; API = "https://graph.facebook.com/v21.0"; ME = "seogwipo_sky3364"
+KEYWORD = "한글"
+LINK = "https://drive.google.com/file/d/1YMzl80zspN10FXXNbyXN8GLNkQBSkEYu/view"
+MESSAGE = (
+    "안녕하세요, 서귀포하늘어린이집 원장 이희진입니다 😊\n"
+    "댓글 남겨 주셔서 고마워요! 클로드로 만든 '한글 칠판' 앱이에요.\n\n"
+    f"📎 {LINK}\n\n"
+    "1) 링크를 열고 오른쪽 위 '다운로드'\n"
+    "2) 내려받은 파일을 크롬으로 열면 바로 실행돼요 (전자칠판은 USB로 옮겨서)\n"
+    "※ 드라이브 미리보기에서는 실행되지 않아요.\n\n"
+    "비상업적 용도로 자유롭게 써 주세요. 반 아이들 이름은 각 기기에만 저장돼요.\n"
+    "다음에도 우리 원에서 만든 놀이 앱을 나눌게요. 놓치지 않으려면 팔로우해 주세요 🙂"
+)
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dm_sent.json")
+
+
+def get(path):
+    with urllib.request.urlopen(API + path) as r:
+        return json.load(r)
+
+
+def private_reply(comment_id):
+    body = json.dumps({"recipient": {"comment_id": comment_id}, "message": {"text": MESSAGE}}).encode()
+    req = urllib.request.Request(f"{API}/{IG}/messages", data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req) as r:
+        return json.load(r)
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--send"]
+    send = "--send" in sys.argv
+    n = int(args[0]) if args else 12
+    state = json.load(open(STATE)) if os.path.exists(STATE) else {"comments": [], "users": []}
+    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
+    todo = []
+    for m in get(f"/{IG}/media?fields=id,permalink,timestamp&limit={n}")["data"]:
+        for c in get(f"/{m['id']}/comments?fields=id,text,username,timestamp&limit=100").get("data", []):
+            ts = dt.datetime.strptime(c["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+            if (c.get("username") == ME or KEYWORD not in (c.get("text") or "") or ts < cutoff
+                    or c["id"] in state["comments"] or c.get("username") in state["users"]):
+                continue
+            todo.append({"comment_id": c["id"], "username": c.get("username"), "text": c.get("text"),
+                         "post": m.get("permalink")})
+    results = []
+    for t in todo:
+        if send:
+            try:
+                private_reply(t["comment_id"])
+                t["sent"] = True
+                state["comments"].append(t["comment_id"])
+                if t["username"]:
+                    state["users"].append(t["username"])
+            except urllib.error.HTTPError as e:
+                t["sent"] = False
+                t["error"] = e.read().decode()[:300]
+        results.append(t)
+    if send:
+        json.dump(state, open(STATE, "w"), ensure_ascii=False, indent=1)
+    print(json.dumps({"mode": "send" if send else "dry-run", "results": results}, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()
