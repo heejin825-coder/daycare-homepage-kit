@@ -1,4 +1,4 @@
-"""Send the 한글칠판 Drive link by Instagram private reply (DM) to anyone who comments the keyword.
+"""Send the 한글칠판 homepage link + password by Instagram private reply (DM) to anyone who comments the keyword.
 Top-level comments and thread replies containing the keyword, from other users, within the last 7 days
 (Instagram's private-reply window), one DM per comment and one per username.
 Sent comment ids/usernames are kept in dm_sent.json (commit it after a run).
@@ -9,22 +9,18 @@ import datetime as dt, json, os, re, sys, urllib.request
 
 IG = "17841463433021161"; API = "https://graph.facebook.com/v21.0"; ME = "seogwipo_sky3364"
 KEYWORD = "한글"
-LINK = "https://drive.google.com/file/d/12xx6a2l_uH6BbGq0NB1M9hXYhdzo0jxs/view"
+LINK = "https://seogwipo-haneul.vercel.app/hangul-oqphs"
+PASSWORD = "하늘"
 MESSAGE = (
     "안녕하세요, 서귀포하늘어린이집 원장 이희진입니다 😊\n"
     "댓글 남겨 주셔서 고마워요! 클로드로 만든 '한글 칠판' 앱이에요.\n\n"
-    f"📎 {LINK}\n\n"
-    "📥 내려받는 방법 (PC 또는 전자칠판)\n"
-    "1) 링크를 열고 오른쪽 위 ⬇️ '다운로드'를 눌러요\n"
-    "2) '바이러스 검사를 할 수 없는 파일' 안내가 나오면 '무시하고 다운로드'를 눌러요 (녹음 목소리가 들어 있어 4MB라 나오는 안내예요)\n"
-    "3) 내려받은 '서귀포하늘어린이집_한글칠판.html' 파일을 더블클릭하면 크롬에서 바로 열려요\n"
-    "   (크롬이 아닌 다른 프로그램으로 열리면: 파일 오른쪽 클릭 → 연결 프로그램 → Chrome)\n"
-    "4) 전자칠판 PC에 인터넷이 없으면 USB에 파일을 담아 옮긴 뒤 같은 방법으로 열어요\n"
-    "※ 드라이브 미리보기 화면에서는 코드만 보이고 실행되지 않아요. 꼭 내려받아 주세요.\n"
-    "※ 휴대폰보다 PC·전자칠판·태블릿에서 쓰기 좋아요.\n"
-    "🔊 녹음된 목소리가 들어 있어 인터넷 없이도 소리가 나요. 다른 목소리는 '목소리 고르기'에서 바꿀 수 있어요.\n\n"
-    "비상업적 용도로 자유롭게 써 주세요. 반 아이들 이름은 각 기기에만 저장돼요.\n"
-    "다음에도 우리 원에서 만든 놀이 앱을 나눌게요. 놓치지 않으려면 팔로우해 주세요 🙂"
+    f"🔗 {LINK}\n"
+    f"🔑 암호: {PASSWORD}\n\n"
+    "링크를 누르고 암호를 넣으면 바로 열려요.\n"
+    "PC·전자칠판·태블릿의 크롬에서 쓰기 좋아요.\n"
+    "인터넷이 없는 전자칠판이라면 '파일로 내려받기 (USB용)'를 눌러 USB로 옮긴 뒤 더블클릭해서 열어요.\n"
+    "🔊 녹음된 목소리가 들어 있어 인터넷 없이도 소리가 나요.\n\n"
+    "비상업적 용도로 자유롭게 써 주세요. 반 아이들 이름은 각 기기에만 저장돼요."
 )
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dm_sent.json")
 
