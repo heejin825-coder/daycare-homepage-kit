@@ -5,7 +5,7 @@ Sent comment ids/usernames are kept in dm_sent.json (commit it after a run).
 Usage: python3 scripts/dm_keyword.py [--send] [num_recent_posts=12]
 Without --send it only lists who would get a DM.
 Needs the instagram_manage_messages permission on the injected token."""
-import datetime as dt, json, os, sys, urllib.request
+import datetime as dt, json, os, re, sys, urllib.request
 
 IG = "17841463433021161"; API = "https://graph.facebook.com/v21.0"; ME = "seogwipo_sky3364"
 KEYWORD = "한글"
@@ -29,6 +29,16 @@ MESSAGE = (
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dm_sent.json")
 
 
+APP_POSTS = ("한글칠판", "한글놀이 앱", "한글 칠판")
+NOT_APP = re.compile(r"한글\s*(파일|문서|프로그램|hwp|양식)", re.I)
+
+
+def wants_app(text):
+    """'한글' as the request keyword, not '한글파일' etc."""
+    t = re.sub(r"@\S+", " ", text)
+    return KEYWORD in t and not NOT_APP.search(t)
+
+
 def get(path):
     with urllib.request.urlopen(API + path) as r:
         return json.load(r)
@@ -48,13 +58,16 @@ def main():
     state = json.load(open(STATE)) if os.path.exists(STATE) else {"comments": [], "users": []}
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
     todo = []
-    for m in get(f"/{IG}/media?fields=id,permalink,timestamp&limit={n}")["data"]:
+    for m in get(f"/{IG}/media?fields=id,permalink,timestamp,caption&limit={n}")["data"]:
+        # only the 한글칠판 posts (12/17: a '한글파일' reply on the 당직표 reel got a DM by mistake)
+        if not any(k in (m.get("caption") or "") for k in APP_POSTS):
+            continue
         top = get(f"/{m['id']}/comments?fields=id,text,username,timestamp,"
                   f"replies%7Bid,text,username,timestamp%7D&limit=100").get("data", [])
         # top-level comments and replies in threads (e.g. '한글' written after we asked for it)
         for c in [x for t in top for x in [t] + t.get("replies", {}).get("data", [])]:
             ts = dt.datetime.strptime(c["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
-            if (c.get("username") == ME or KEYWORD not in (c.get("text") or "") or ts < cutoff
+            if (c.get("username") == ME or not wants_app(c.get("text") or "") or ts < cutoff
                     or c["id"] in state["comments"] or c.get("username") in state["users"]
                     or any(t["username"] == c.get("username") for t in todo)):
                 continue
